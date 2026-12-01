@@ -14,7 +14,7 @@ async def welcome(app_sett : Settings=Depends(get_settings)):
     version = app_sett.VERSION
     return {
         "name" : name,
-        "version":version
-        "datetime":datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        "version":version,
+        "datetime": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     }
 #try to change in org not local files 
