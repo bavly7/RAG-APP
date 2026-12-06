@@ -14,6 +14,7 @@ from models.AssetModel import AssetModel
 from models.schemes import ChunkData , Asset
 from models.enums.AssetType_Enums import AssetTypeEnum
 from controllers.RagController import RagController
+from tasks.file_processing import process_project_files
 
 data_router = APIRouter(
     prefix = "/api/v1/data",
@@ -91,6 +92,24 @@ async def process_endpoint(project_id:int , process_request :ProcessRequest,requ
     chunk_size = process_request.chunk_size
     overlap_size = process_request.overlap_size
     do_reset = process_request.do_reset
+
+
+
+    task = process_project_files.delay(
+        project_id=project_id,
+        file_id=process_request.file_id,
+        chunk_size=chunk_size,
+        overlap_size=overlap_size,
+        do_reset=do_reset,
+    )
+
+    return JSONResponse(
+        content={
+            "signal": ResponseSignal.PROCESSING_SUCCESS.value,
+            "task_id": task.id
+        }
+    )
+
 
     project_model =await ProjectModel.create_instance(
         db_client=request.app.db_client
